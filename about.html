@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>About LeaseOrbit — local landlord notices &amp; lease drafts</title>
+<meta name="description" content="About LeaseOrbit: a free browser-local US landlord notice (50 states + DC) and residential lease draft generator with statute citations. Not legal advice." />
+<link rel="canonical" href="https://runlocaltools.com/LeaseOrbit/about.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#070b12" />
+<meta property="og:site_name" content="LeaseOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="About LeaseOrbit" />
+<meta property="og:description" content="Why LeaseOrbit exists, what it does and does not do, and where its state notice data comes from." />
+<meta property="og:url" content="https://runlocaltools.com/LeaseOrbit/about.html" />
+<meta property="og:image" content="https://runlocaltools.com/LeaseOrbit/assets/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="LeaseOrbit home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M12 46 L50 14 L88 46" fill="none" stroke="#04130d" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 46 V84 H78 V46" fill="none" stroke="#04130d" stroke-width="9" stroke-linejoin="round"/><circle cx="50" cy="60" r="9" fill="#04130d"/></svg></span>
+      Lease<em>Orbit</em>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="index.html#tool">Tool</a>
+      <a href="index.html#states">State rules</a>
+      <a href="index.html#pro">Pro</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="index.html#tool" class="nav-cta">Open the tool</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page-body">
+  <div class="container-narrow">
+    <a class="back-link" href="index.html">← Back to LeaseOrbit</a>
+    <h1>About LeaseOrbit</h1>
+    <p class="muted">Last updated: 23 December 2026</p>
+
+    <div class="disclaimer-inline"><strong>Not legal advice.</strong> Landlord-tenant statutes vary by state, county, and city (including rent-control and just-cause ordinances). Verify all notice periods and mandatory disclosures before serving or signing.</div>
+
+    <div class="prose-card" style="margin:14px 0 22px">
+      <strong>What it is:</strong> LeaseOrbit is a free, browser-local document-preparation tool for US small landlords and property managers. It builds four landlord notices (Pay or Quit, Cure or Quit, Lease Termination / Notice to Vacate, Notice of Entry) for all 50 states and DC, with the state's statutory period and citation pre-filled, deadline math and an optional Proof of Service page — plus a Residential Lease Agreement draft with a state disclosure checklist and signature block. Everything runs in your browser: nothing is uploaded, no account is needed, and no analytics or cookies are used.
+    </div>
+
+    <h2>Why it exists</h2>
+    <p>A notice with the wrong period, the wrong wording or the wrong service method can get a case dismissed and make the landlord start the clock again. Paid tools charge per notice or per case, and many ask landlords to upload tenant names, addresses and payment details to a cloud account. LeaseOrbit takes the other approach: a reference table built from state statutes, a document generator that runs entirely on the device, and a one-time price story (the free tier is complete today; a $19 Pro tier is planned for multi-property features).</p>
+
+    <h2>What the reference table covers</h2>
+    <ul>
+      <li><strong>Pay or quit</strong> — the statutory notice period and abbreviation for nonpayment of rent, with the statute citation and whether days are calendar or business days.</li>
+      <li><strong>Cure or quit</strong> — the lease-violation notice period, whether the statute allows a cure right ("no cure" is flagged), and notes such as Kansas's 14-day cure window inside a 30-day notice.</li>
+      <li><strong>Month-to-month termination</strong> — the landlord and tenant notice periods, with a flag where statewide just-cause / for-cause rules limit no-cause terminations (CA, CO, DC, NJ, NH, NY, OR, WA).</li>
+      <li><strong>Entry notice</strong> — the statutory or commonly required advance notice before a routine entry, plus time-of-day limits and "no statute — lease controls" states.</li>
+    </ul>
+    <p>Sources are compiled per row from the state statute and cross-checked against public compilations (FormsByState, reviewed September 2026; RentToolkit, re-checked November–December 2026; Kansas cure from K.S.A. § 58-2564(a); Tennessee entry from Tenn. Code § 66-28-403). Statutes change and county/city ordinances add rules; every page says to verify the current statute before serving.</p>
+
+    <h2>What LeaseOrbit does not do</h2>
+    <ul>
+      <li>It does not give legal advice, represent you, or guarantee that a notice will be accepted by a court.</li>
+      <li>It does not check county or city ordinances (rent control, just cause, relocation assistance) or federal rules such as the CARES Act 30-day notice for federally backed or subsidized properties.</li>
+      <li>It does not file, serve or deliver notices — you serve them yourself under the rules that apply to you.</li>
+      <li>It does not store tenant data on any server; saved drafts and JSON backups stay on your own device.</li>
+    </ul>
+
+    <h2>Privacy by design</h2>
+    <p>The page loads only its own files: HTML, the stylesheet, the JavaScript, the bundled pdf-lib library and the built-in state reference data. No analytics, no advertising, no fonts or scripts from third parties. See the <a href="privacy.html">privacy policy</a> for details.</p>
+
+    <h2>Part of RunLocalTools</h2>
+    <p>LeaseOrbit is one of a family of free browser-local tools published at <a href="https://runlocaltools.com/">runlocaltools.com</a> — including SnipBG, TextOrbit, SignLane, Save Image As, GridToSheet, WaveOrbit, UpscaleNest and InvoOrbit.</p>
+
+    <h2>Planned Pro tier</h2>
+    <p>Pro is planned as a one-time $19 lifetime license: unlimited property/unit profiles, annual bulk notice ZIP, custom logo/letterhead, custom clause templates and notice history. It is not on sale yet. The free tool remains free.</p>
+
+    <h2>Contact</h2>
+    <p>Questions or correction reports about a state's notice period are welcome through the <a href="faq.html">FAQ page</a> and the RunLocalTools contact link. If you spot a figure that differs from the current statute, say which state and section — legal data corrections get priority.</p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div><strong>LeaseOrbit</strong> · <span>State-aware landlord notices &amp; residential lease drafts — 100% in your browser.</span></div>
+    <div class="footer-links">
+      <a href="index.html#tool">Open the tool</a>
+      <a href="faq.html">FAQ</a>
+      <a href="about.html">About</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://runlocaltools.com/">RunLocalTools — more private browser tools</a>
+    </div>
+  </div>
+  <div class="container">
+    <p class="footer-note">Not legal advice. Landlord-tenant statutes vary by state, county, and city (including rent-control and just-cause ordinances). Verify all notice periods and mandatory disclosures before serving or signing.</p>
+  </div>
+  <div class="container footer-network">
+    <span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://snipbg.runlocaltools.com/">SnipBG</a>
+    <a href="https://textorbit.runlocaltools.com/">TextOrbit</a>
+    <a href="https://signlane.runlocaltools.com/">SignLane</a>
+    <a href="https://saveimageas.runlocaltools.com/">Save Image As</a>
+    <a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a>
+    <a href="https://waveorbit.runlocaltools.com/">WaveOrbit</a>
+    <a href="https://upscalenest.runlocaltools.com/">UpscaleNest</a>
+    <a href="https://invoorbit.runlocaltools.com/">InvoOrbit</a>
+  </div>
+</footer>
+</body>
+</html>
