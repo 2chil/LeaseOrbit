@@ -89,7 +89,7 @@ def png_size(data):
 
 
 PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html"]
-ASSETS = ["assets/style.css", "assets/app.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
+ASSETS = ["assets/style.css", "assets/app.js", "assets/pro.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
           "assets/og-image.png", "assets/favicon.svg"]
 
 
@@ -174,7 +174,7 @@ def static_checks(base):
     check("no third-party script/style/img on index", len(ext) == 0, ext)
 
     # Pro planned wording
-    check("Pro planned $19 not on sale", "Planned — not on sale yet" in idx and "$19" in idx and "not on sale yet" in idx)
+    check("Pro live ($19 + Gumroad + license modal)", "https://2chil.gumroad.com/l/leaseorbit-pro" in idx and "$19" in idx and 'id="proModal"' in idx and "Already bought? Activate license" in idx and "not on sale yet" not in idx)
     # disclaimer sentence in hero
     check("hero disclaimer exact", DISCLAIMER in norm(idx))
     # State table markup has all 51 via data

@@ -42,7 +42,8 @@
       "operatingSystem": "Any (web browser)",
       "browserRequirements": "Modern browser with JavaScript (Chrome, Edge, Firefox, Safari)",
       "offers": [
-        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" }
+        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" },
+        { "@type": "Offer", "name": "LeaseOrbit Pro — Lifetime License", "price": "19", "priceCurrency": "USD", "url": "https://2chil.gumroad.com/l/leaseorbit-pro" }
       ],
       "featureList": [
         "Pay-or-quit, cure-or-quit, lease termination / notice to vacate and entry notices for 50 states + DC",
@@ -51,6 +52,7 @@
         "Optional proof of service page",
         "Residential Lease Agreement draft with utilities, pets, subletting, early termination, late-fee note and state disclosure checklist",
         "Letter-size vector PDF export with pdf-lib (no watermark), print view, JSON backup and restore",
+        "Pro ($19 one-time): unlimited saved property/unit profiles, annual bulk notice ZIP for a whole portfolio, custom logo and letterhead",
         "100% browser-local processing: no upload, no account, no server storage"
       ]
     },
@@ -91,7 +93,7 @@
         {
           "@type": "Question",
           "name": "Do you have a Pro plan?",
-          "acceptedAnswer": { "@type": "Answer", "text": "A Pro tier is planned at a one-time $19: unlimited property/unit profiles, an annual bulk notice ZIP, a custom logo and custom clause templates. It is not on sale yet; the free tool stays free." }
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. LeaseOrbit Pro is an optional one-time $19 lifetime license: unlimited saved property and unit profiles, an annual bulk notice ZIP (one notice PDF per saved unit), and a custom logo and letterhead on notices, lease drafts and PDFs. The free tool stays free. Buy it on Gumroad at 2chil.gumroad.com/l/leaseorbit-pro; your license key is emailed and shown on the receipt. Open the Pro section and click Already bought? Activate license." }
         }
       ]
     }
@@ -157,6 +159,7 @@
       <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="notice" id="tab-notice">1 · Notice generator</button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="lease" id="tab-lease">2 · Lease agreement</button>
       <button type="button" class="tab" role="tab" aria-selected="false" data-tab="states" id="tab-states">3 · State rules (50 + DC)</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="pro" id="tab-pro">4 · Pro tools</button>
     </nav>
 
     <!-- ============ PANEL 1: NOTICE ============ -->
@@ -492,6 +495,58 @@
     </section>
   </section>
 
+    <!-- ============ PANEL 4: PRO TOOLS ============ -->
+    <section class="tab-panel" id="panel-pro" role="tabpanel" aria-labelledby="tab-pro" hidden>
+      <div class="card" id="proLibraryBlock">
+        <h2>Unit profiles <span class="pro-tag">Pro</span></h2>
+        <p class="card-sub">Save the current notice form (state, landlord, tenant, premises, amounts, notice period…) as a unit profile in this browser and load it in one click. Free saves 1 unit profile; Pro unlocks unlimited units and the annual bulk notice ZIP.</p>
+        <div class="pro-row">
+          <label class="full"><span>Unit profile name</span><input id="proProfileName" type="text" autocomplete="off" placeholder="e.g. 12 Oak St — Unit 2" /></label>
+          <button type="button" class="btn-secondary btn-sm" id="proSaveProfileBtn">Save current unit</button>
+        </div>
+        <p class="muted small" id="proProfileHint">Free saves 1 unit slot. Pro unlocks unlimited units.</p>
+        <div id="proProfileList"></div>
+        <p class="muted small" id="proProfileEmpty" hidden>No saved units yet.</p>
+      </div>
+
+      <div class="card" id="proBrandBlock">
+        <div class="block-head">
+          <h2>Logo &amp; letterhead <span class="pro-tag">Pro</span></h2>
+          <div class="tool-actions">
+            <input type="file" id="proLogoInput" accept="image/png,image/jpeg" hidden />
+            <button type="button" class="btn-secondary btn-sm" id="proLogoBtn">Upload logo</button>
+            <button type="button" class="btn-ghost btn-sm" id="proLogoClearBtn">Remove logo</button>
+          </div>
+        </div>
+        <p class="muted small" id="proLogoHint">Upload a PNG or JPG logo (max 1 MB) to draw it at the top of your notice and lease PDFs.</p>
+        <img id="proLogoPreview" class="pro-logo-preview" alt="Logo preview" hidden />
+        <div class="pro-row">
+          <label class="full"><span>Letterhead line</span><input id="proLetterheadInput" type="text" autocomplete="off" maxlength="120" placeholder="e.g. Oak Street Properties · (555) 010-3300" /></label>
+          <button type="button" class="btn-secondary btn-sm" id="proLetterheadSaveBtn">Save letterhead</button>
+        </div>
+        <p class="muted small" id="proLetterheadHint">Add a letterhead line next to the logo on PDFs.</p>
+      </div>
+
+      <div class="card" id="proBatchBlock">
+        <h2>Annual bulk notice ZIP <span class="pro-tag">Pro</span></h2>
+        <p class="card-sub">Generate one notice PDF for each saved unit profile with the notice type and date of service chosen here, and download them together as one ZIP. Each notice uses that unit's state, tenant, premises and notice period.</p>
+        <div class="pro-row">
+          <label><span>Notice type</span>
+            <select id="proBatchType">
+              <option value="pay">Pay or Quit</option>
+              <option value="cure">Cure or Quit</option>
+              <option value="terminate">Notice to Vacate / Lease Termination</option>
+              <option value="entry">Notice of Entry</option>
+            </select>
+          </label>
+          <label><span>Date of service</span><input id="proBatchDate" type="date" /></label>
+          <button type="button" class="btn-primary btn-sm" id="proBatchZipBtn">Download notices ZIP</button>
+        </div>
+        <p class="muted small" id="proBatchHint">Bulk notice ZIP is part of Pro — free keeps unlimited single notices and lease drafts.</p>
+      </div>
+    </section>
+  </section>
+
   <!-- ============ HOW IT WORKS ============ -->
   <section class="section container" id="how">
     <h2>How LeaseOrbit works</h2>
@@ -527,19 +582,22 @@
 
   <!-- ============ PRO ============ -->
   <section class="section container" id="pro">
-    <div class="pro-card">
-      <span class="planned-badge">Planned — not on sale yet</span>
-      <h2 style="margin:12px 0 6px">LeaseOrbit Pro — $19 one-time (planned)</h2>
-      <p style="margin:0;color:var(--text-2);max-width:820px">The free tool stays free: all four notices, the lease draft, deadline math, PDF export and JSON backup are live today. Pro is planned as a one-time $19 lifetime license for landlords and managers with more than one property:</p>
+    <div class="pro-card" id="proBox">
+      <span class="pro-pill">Pro — $19 one-time · Lifetime license</span>
+      <h2 style="margin:12px 0 6px">LeaseOrbit Pro — $19 one-time</h2>
+      <p style="margin:0;color:var(--text-2);max-width:820px">The free tool stays free: all four notices, the lease draft, deadline math, PDF export and JSON backup are live today. Pro is a one-time $19 lifetime license for landlords and managers with more than one property:</p>
       <ul class="pro-list">
-        <li>Unlimited property and unit profiles (save tenants, units and lease terms locally)</li>
-        <li>Annual bulk notice ZIP — generate notices for a whole portfolio at once</li>
-        <li>Custom logo and letterhead on notices, lease and PDF</li>
-        <li>Custom clause templates for your standard lease riders</li>
-        <li>Rent ledger / notice history per unit</li>
-        <li>Priority feature requests</li>
+        <li><strong>Unlimited property and unit profiles</strong> — save the form for each unit locally and load it in one click (free: 1 unit profile)</li>
+        <li><strong>Annual bulk notice ZIP</strong> — generate a notice PDF for every saved unit and download them as one ZIP</li>
+        <li><strong>Custom logo and letterhead</strong> on notices, lease drafts and PDFs</li>
+        <li>Priority email support</li>
       </ul>
-      <p class="muted small" style="margin-top:12px">No payment link is live during the MVP. The disclaimer and 100% local processing stay in every tier.</p>
+      <div class="pro-buy">
+        <a class="btn-primary" id="proBuyBtn" href="https://2chil.gumroad.com/l/leaseorbit-pro" target="_blank" rel="noopener">Buy LeaseOrbit Pro — $19</a>
+        <button type="button" class="btn-secondary" id="proActivateBtn">Already bought? Activate license</button>
+        <div class="pro-state" id="proState"><span class="pro-state-dot" aria-hidden="true"></span><span id="proStateText">Pro is not active on this browser yet.</span></div>
+      </div>
+      <p class="muted small" style="margin-top:12px">Checkout is handled by Gumroad. License keys are verified with Gumroad's license API — your tenant and property data are never sent anywhere. The disclaimer and 100% local processing stay in every tier.</p>
     </div>
   </section>
 
@@ -553,7 +611,7 @@
       <details><summary>How are notice deadlines calculated?</summary><p>Enter the date of service and the notice period. LeaseOrbit adds calendar days, or business days (skipping weekends and federal holidays) for states that count business days such as California, Florida and Hawaii. It shows the expiration date and the earliest next step; always confirm court holiday rules and the statute.</p></details>
       <details><summary>Does the residential lease include state-specific disclosures?</summary><p>It includes a disclosure checklist for the selected state — lead-based paint, state deposit rules, rent-control/just-cause checks, and commonly required state items such as Florida's radon statement or New Jersey's Truth in Renting statement — plus a signature block. It is a draft: verify what your state and city require before signing.</p></details>
       <details><summary>Is the PDF watermarked?</summary><p>No. The notice and lease PDFs are Letter-size vector PDFs built locally with pdf-lib, with no watermark. The legal disclaimer is printed on every page and cannot be removed.</p></details>
-      <details><summary>Do you have a Pro plan?</summary><p>A Pro tier is planned at a one-time $19: unlimited property/unit profiles, an annual bulk notice ZIP, a custom logo and custom clause templates. It is not on sale yet; the free tool stays free.</p></details>
+      <details><summary>Do you have a Pro plan?</summary><p>Yes. LeaseOrbit Pro is an optional one-time $19 lifetime license: unlimited saved property and unit profiles (free: 1 saved unit), an annual bulk notice ZIP (one notice PDF per saved unit), and a custom logo and letterhead on notices, lease drafts and PDFs. The free tool stays free. Buy it on Gumroad at <a href="https://2chil.gumroad.com/l/leaseorbit-pro" target="_blank" rel="noopener">2chil.gumroad.com/l/leaseorbit-pro</a>; open the Pro section and click “Already bought? Activate license”.</p></details>
     </div>
     <p class="small muted" style="margin-top:14px">More questions? See the <a href="faq.html">full FAQ</a>, <a href="about.html">about LeaseOrbit</a> or the <a href="privacy.html">privacy policy</a>.</p>
   </section>
@@ -588,10 +646,45 @@
   </div>
 </footer>
 
+<!-- ===== PRO ACTIVATION MODAL ===== -->
+<div class="modal-backdrop" id="proModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <button type="button" class="modal-close" id="btnProClose" aria-label="Close">×</button>
+    <span class="pro-pill">Pro</span>
+    <h2 id="proModalTitle">Unlock LeaseOrbit Pro — $19 lifetime</h2>
+    <p class="modal-lead">One-time payment. One license key works on every browser and device you use.</p>
+    <ul class="modal-features">
+      <li>Unlimited property and unit profiles</li>
+      <li>Annual bulk notice ZIP — one notice PDF per unit</li>
+      <li>Custom logo and letterhead on notices, lease and PDFs</li>
+      <li>Priority email support — the free tool stays free forever</li>
+    </ul>
+    <div class="modal-buy-row">
+      <a class="btn-primary" id="proModalBuy" href="https://2chil.gumroad.com/l/leaseorbit-pro" target="_blank" rel="noopener">Buy on Gumroad — $19</a>
+      <span class="modal-buy-note">Opens Gumroad checkout in a new tab. Your key appears on the receipt and by email.</span>
+    </div>
+    <div class="modal-divider"><span>Already bought? Activate your license</span></div>
+    <div class="modal-activate" id="modalActivate">
+      <label class="field">
+        <span>License key</span>
+        <input type="text" id="licenseKeyInput" placeholder="Paste your Gumroad license key" autocomplete="off" spellcheck="false" />
+      </label>
+      <button type="button" class="btn-primary" id="btnActivate">Activate license</button>
+    </div>
+    <p class="license-status" id="licenseStatus" role="status" aria-live="polite"></p>
+    <div class="modal-active" id="modalActive" hidden>
+      <p><strong>Pro is active on this browser.</strong></p>
+      <p class="modal-active-key" id="modalActiveKey"></p>
+      <button type="button" class="btn-secondary" id="btnDeactivate">Deactivate this browser</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script src="assets/vendor/pdf-lib.min.js"></script>
 <script src="assets/state-data.js"></script>
+<script src="assets/pro.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>

@@ -91,7 +91,7 @@ async def main():
     check("redirect target is https leaseorbit.runlocaltools.com/", loc.rstrip("/") == BASE.rstrip("/"), loc)
 
     for path in ["", "about.html", "faq.html", "privacy.html", "robots.txt", "sitemap.xml",
-                 "assets/style.css", "assets/app.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
+                 "assets/style.css", "assets/app.js", "assets/pro.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
                  "assets/og-image.png", "assets/favicon.svg", "404.html"]:
         st, body, _ = fetch(BASE + path)
         check("live 200: /" + path, st == 200 and len(body) > 0, st)

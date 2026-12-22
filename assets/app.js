@@ -10,6 +10,8 @@
 
   var APP_NAME = "LeaseOrbit";
   var STORAGE_KEY = "leaseorbit_draft_v1";
+  var PRO_PROFILES_KEY = "leaseorbit_profiles_v1";
+  var PRO_BRAND_KEY = "leaseorbit_brand_v1";
   var DISCLAIMER = "Not legal advice. Landlord-tenant statutes vary by state, county, and city (including rent-control and just-cause ordinances). Verify all notice periods and mandatory disclosures before serving or signing.";
   var FEDERAL_DISCLOSURES = [
     "Lead-Based Paint Disclosure — required for housing built before 1978 (42 U.S.C. § 4852d) with the EPA pamphlet.",
@@ -477,7 +479,10 @@
   }
 
   function paperHeader() {
-    return '<div class="doc-brand"><span>LeaseOrbit — ' + APP_NAME + "</span><span>Template · not legal advice</span></div>";
+    var head = '<div class="doc-brand"><span>LeaseOrbit — ' + APP_NAME + "</span><span>Template · not legal advice</span></div>";
+    var b = activeBrand();
+    if (!b.logo && !b.letterhead) return head;
+    return '<div class="doc-brand-pro">' + (b.logo ? '<img src="' + b.logo + '" alt="Logo" />' : '') + (b.letterhead ? '<span>' + esc(b.letterhead) + '</span>' : '') + '</div>' + head;
   }
 
   function renderNoticePreview(m) {
@@ -839,6 +844,12 @@
   };
 
   async function downloadPdf(blocks, filename, footerTitle) {
+    var bytes = await renderPdfBytes(blocks, footerTitle);
+    saveBlob(new Blob([bytes], { type: "application/pdf" }), filename);
+    return bytes;
+  }
+
+  async function renderPdfBytes(blocks, footerTitle) {
     var PDFLib = window.PDFLib;
     var doc = await PDFLib.PDFDocument.create();
     doc.setTitle(footerTitle);
@@ -849,6 +860,31 @@
     var bold = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
     var fonts = { regular: regular, bold: bold };
     var flow = new Flow(doc, fonts);
+
+    /* Pro: logo + letterhead band above the document title */
+    var brand = activeBrand();
+    var logoImg = brand.logo ? await embedLogoImage(doc, brand.logo) : null;
+    if (logoImg || brand.letterhead) {
+      var lh = 0, lw = 0;
+      if (logoImg) {
+        var lsc = Math.min(120 / (logoImg.width || 200), 26 / (logoImg.height || 60));
+        lw = (logoImg.width || 200) * lsc; lh = (logoImg.height || 60) * lsc;
+        flow.page.drawImage(logoImg, { x: flow.marginX, y: flow.top - lh + 2, width: lw, height: lh });
+      }
+      if (brand.letterhead) {
+        var avail = flow.width - (logoImg ? lw + 14 : 0);
+        var le = winAnsiSafe(brand.letterhead).slice(0, 120);
+        var lsz = 9;
+        while (lsz > 6 && bold.widthOfTextAtSize(le, lsz) > avail) lsz -= 0.5;
+        if (bold.widthOfTextAtSize(le, lsz) > avail) {
+          while (le.length > 3 && bold.widthOfTextAtSize(le + "\u2026", lsz) > avail) le = le.slice(0, -1);
+          le = le + "\u2026";
+        }
+        var ltw = bold.widthOfTextAtSize(le, lsz);
+        flow.page.drawText(le, { x: 612 - flow.marginX - ltw, y: flow.top - Math.max(lh, 12) + 4, size: lsz, font: bold, color: PDFLib.rgb(0.05, 0.1, 0.16) });
+      }
+      flow.y = flow.top - (Math.max(lh, 12) + 8);
+    }
 
     for (var i = 0; i < blocks.length; i++) {
       var b = blocks[i];
@@ -910,7 +946,6 @@
     }
 
     var bytes = await doc.save();
-    saveBlob(new Blob([bytes], { type: "application/pdf" }), filename);
     return bytes;
   }
 
@@ -1185,6 +1220,329 @@
       e.target.value = "";
     });
     $("clear-all").addEventListener("click", clearAll);
+
+    // Pro: unit profiles, logo/letterhead, bulk notice ZIP
+    if ($("proSaveProfileBtn")) $("proSaveProfileBtn").addEventListener("click", saveUnitProfile);
+    if ($("proProfileList")) $("proProfileList").addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest("[data-unit-load],[data-unit-del]") : null;
+      if (!t) return;
+      if (t.getAttribute("data-unit-load")) loadUnitProfile(t.getAttribute("data-unit-load"));
+      else if (t.getAttribute("data-unit-del")) deleteUnitProfile(t.getAttribute("data-unit-del"));
+    });
+    if ($("proBatchZipBtn")) $("proBatchZipBtn").addEventListener("click", buildBulkNoticeZip);
+    if ($("proLogoBtn")) $("proLogoBtn").addEventListener("click", function () {
+      if (!isPro()) { toast("Logo is a Pro feature. Activate a license to use it."); if (window.LeasePro) window.LeasePro.openModal(); return; }
+      $("proLogoInput").click();
+    });
+    if ($("proLogoInput")) $("proLogoInput").addEventListener("change", function (e) {
+      var f = e.target.files && e.target.files[0];
+      setProLogoFromFile(f);
+      e.target.value = "";
+    });
+    if ($("proLogoClearBtn")) $("proLogoClearBtn").addEventListener("click", clearProLogo);
+    if ($("proLetterheadSaveBtn")) $("proLetterheadSaveBtn").addEventListener("click", saveProLetterhead);
+  }
+
+  // ---------- Pro: unit profiles, logo/letterhead, bulk notice ZIP ----------
+  function isPro() {
+    return !!(window.LeasePro && window.LeasePro.isActive());
+  }
+  function readJson(key, fallback) {
+    try { var raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; } catch (e) { return fallback; }
+  }
+  function writeJson(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+  function slug(s) {
+    return String(s || "unit").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "unit";
+  }
+
+  /* local ZIP writer (Store/Deflate) */
+  var CRC_TABLE = null;
+  function crcTable() {
+    if (CRC_TABLE) return CRC_TABLE;
+    var table = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      table[n] = c >>> 0;
+    }
+    CRC_TABLE = table;
+    return table;
+  }
+  function crc32(bytes) {
+    var table = crcTable();
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) crc = (crc >>> 8) ^ table[(crc ^ bytes[i]) & 0xFF];
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function dosDateTime(d) {
+    var time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((Math.floor(d.getSeconds() / 2)) & 31);
+    var date = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
+    return { time: time, date: date };
+  }
+  async function deflateRaw(bytes) {
+    if (typeof CompressionStream === "undefined" || typeof Response === "undefined") return null;
+    try {
+      var stream = new Blob([bytes]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    } catch (e) { return null; }
+  }
+  async function buildZip(entries) {
+    var encoder = new TextEncoder();
+    var stamp = dosDateTime(new Date());
+    var parts = [], central = [], offset = 0;
+    for (var i = 0; i < entries.length; i++) {
+      var nameBytes = encoder.encode(entries[i].name);
+      var raw = entries[i].data;
+      var crc = crc32(raw);
+      var method = 0, payload = raw;
+      if (raw.length > 512) {
+        var deflated = await deflateRaw(raw);
+        if (deflated && deflated.length < raw.length) { method = 8; payload = deflated; }
+      }
+      var local = new Uint8Array(30 + nameBytes.length);
+      var lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true); lv.setUint16(4, 20, true); lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, method, true); lv.setUint16(10, stamp.time, true); lv.setUint16(12, stamp.date, true);
+      lv.setUint32(14, crc, true); lv.setUint32(18, payload.length, true); lv.setUint32(22, raw.length, true);
+      lv.setUint16(26, nameBytes.length, true); lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      parts.push(local, payload);
+      var cd = new Uint8Array(46 + nameBytes.length);
+      var cv = new DataView(cd.buffer);
+      cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, method, true); cv.setUint16(12, stamp.time, true); cv.setUint16(14, stamp.date, true);
+      cv.setUint32(16, crc, true); cv.setUint32(20, payload.length, true); cv.setUint32(24, raw.length, true);
+      cv.setUint16(28, nameBytes.length, true); cv.setUint16(30, 0, true); cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true); cv.setUint32(42, offset, true);
+      cd.set(nameBytes, 46);
+      central.push(cd);
+      offset += local.length + payload.length;
+    }
+    var centralSize = 0;
+    for (var j = 0; j < central.length; j++) centralSize += central[j].length;
+    var eocd = new Uint8Array(22);
+    var ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
+    var total = offset + centralSize + eocd.length;
+    var out = new Uint8Array(total), pos = 0;
+    for (var a = 0; a < parts.length; a++) { out.set(parts[a], pos); pos += parts[a].length; }
+    for (var b = 0; b < central.length; b++) { out.set(central[b], pos); pos += central[b].length; }
+    out.set(eocd, pos);
+    return out;
+  }
+
+  /* brand (logo + letterhead) */
+  function proBrand() {
+    var b = readJson(PRO_BRAND_KEY, null);
+    if (b && typeof b.logo === "string" && /^data:image\/(png|jpe?g);base64,/i.test(b.logo)) {
+      return { logo: b.logo, w: Number(b.w) || 2, h: Number(b.h) || 1, letterhead: typeof b.letterhead === "string" ? b.letterhead : "" };
+    }
+    return { logo: "", w: 2, h: 1, letterhead: b && typeof b.letterhead === "string" ? b.letterhead : "" };
+  }
+  function activeBrand() {
+    if (!isPro()) return { logo: "", w: 2, h: 1, letterhead: "" };
+    return proBrand();
+  }
+  function dataUrlToBytes(dataUrl) {
+    var m = /^data:image\/[a-zA-Z0-9.+-]+;base64,(.+)$/.exec(String(dataUrl || ""));
+    if (!m) return null;
+    try {
+      var bin = atob(m[1]);
+      var out = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    } catch (e) { return null; }
+  }
+  async function embedLogoImage(pdfDoc, dataUrl) {
+    var bytes = dataUrlToBytes(dataUrl);
+    if (!bytes) return null;
+    try {
+      return /^data:image\/png/i.test(dataUrl) ? await pdfDoc.embedPng(bytes) : await pdfDoc.embedJpg(bytes);
+    } catch (e) { return null; }
+  }
+  function renderBrandPreview() {
+    var img = $("proLogoPreview");
+    var hint = $("proLogoHint");
+    var lhint = $("proLetterheadHint");
+    var li = $("proLetterheadInput");
+    var b = proBrand();
+    if (img) {
+      if (b.logo) { img.src = b.logo; img.hidden = false; } else { img.removeAttribute("src"); img.hidden = true; }
+    }
+    if (li && document.activeElement !== li) li.value = isPro() ? (b.letterhead || "") : "";
+    if (hint) {
+      hint.textContent = !isPro()
+        ? "Logo and letterhead are part of Pro — activate a license to use them on notices and lease PDFs."
+        : (b.logo ? "Logo saved in this browser. It is drawn at the top of notice and lease PDFs." : "Upload a PNG or JPG logo (max 1 MB).");
+    }
+    if (lhint) {
+      lhint.textContent = !isPro()
+        ? "Add a letterhead line next to the logo on PDFs (Pro)."
+        : (b.letterhead ? "Letterhead saved in this browser: \"" + b.letterhead + "\"" : "Add a letterhead line (e.g. property name and phone) and press Save letterhead.");
+    }
+  }
+  function setProLogoFromFile(file) {
+    if (!file) return;
+    if (!isPro()) { toast("Logo is a Pro feature. Activate a license to use it."); if (window.LeasePro) window.LeasePro.openModal(); return; }
+    if (!/^image\/(png|jpeg)$/i.test(file.type) || file.size > 1024 * 1024) { toast("Use a PNG or JPG logo under 1 MB."); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var dataUrl = String(reader.result || "");
+      var tmp = new Image();
+      tmp.onload = function () {
+        var b = proBrand();
+        writeJson(PRO_BRAND_KEY, { logo: dataUrl, w: tmp.naturalWidth || 2, h: tmp.naturalHeight || 1, letterhead: b.letterhead || "" });
+        renderBrandPreview();
+        refreshAll();
+        toast("Logo saved in this browser.");
+      };
+      tmp.onerror = function () { toast("Could not read that image."); };
+      tmp.src = dataUrl;
+    };
+    reader.onerror = function () { toast("Could not read that image."); };
+    reader.readAsDataURL(file);
+  }
+  function clearProLogo() {
+    var b = proBrand();
+    writeJson(PRO_BRAND_KEY, { logo: "", w: 2, h: 1, letterhead: b.letterhead || "" });
+    renderBrandPreview();
+    refreshAll();
+    toast("Logo removed.");
+  }
+  function saveProLetterhead() {
+    if (!isPro()) { toast("Letterhead is a Pro feature. Activate a license to use it."); if (window.LeasePro) window.LeasePro.openModal(); return; }
+    var li = $("proLetterheadInput");
+    var text = li ? String(li.value || "").trim().slice(0, 120) : "";
+    var b = proBrand();
+    writeJson(PRO_BRAND_KEY, { logo: b.logo, w: b.w, h: b.h, letterhead: text });
+    renderBrandPreview();
+    refreshAll();
+    toast(text ? "Letterhead saved in this browser." : "Letterhead removed.");
+  }
+
+  /* unit profile library */
+  function readProfiles() {
+    var arr = readJson(PRO_PROFILES_KEY, []);
+    return Array.isArray(arr) ? arr.filter(function (e) { return e && e.id && e.fields; }) : [];
+  }
+  function renderProfiles() {
+    var host = $("proProfileList");
+    var list = readProfiles();
+    if (host) {
+      host.innerHTML = list.map(function (e) {
+        var f = e.fields || {};
+        var summary = [f["notice-tenant"], f["notice-premises"], f["notice-state"]].filter(Boolean).join(" · ");
+        return '<div class="pro-item" data-unit-id="' + esc(e.id) + '"><div><strong>' + esc(e.name || "Untitled unit") +
+          '</strong><br><span class="muted small">' + esc(summary) + '</span></div><div class="tool-actions">' +
+          '<button type="button" class="btn-secondary btn-sm" data-unit-load="' + esc(e.id) + '">Load</button>' +
+          '<button type="button" class="btn-ghost btn-sm" data-unit-del="' + esc(e.id) + '">Delete</button></div></div>';
+      }).join("");
+    }
+    var empty = $("proProfileEmpty");
+    if (empty) empty.hidden = list.length > 0;
+    var hint = $("proProfileHint");
+    if (hint) {
+      hint.textContent = isPro()
+        ? "Pro active — unlimited saved unit profiles (" + list.length + " saved)."
+        : "Free saves 1 unit slot (" + list.length + " of 1 used). Pro unlocks unlimited units and the annual bulk notice ZIP.";
+    }
+  }
+  function saveUnitProfile() {
+    var list = readProfiles();
+    if (!isPro() && list.length >= 1) {
+      toast("Free saves 1 unit profile slot. Unlock Pro for unlimited units and the bulk notice ZIP.");
+      if (window.LeasePro) window.LeasePro.openModal();
+      return;
+    }
+    var name = ($("proProfileName") && $("proProfileName").value || "").trim() || val("notice-premises") || "Untitled unit";
+    list.unshift({ id: "u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, savedAt: new Date().toISOString(), fields: captureForm() });
+    if (list.length > 200) list = list.slice(0, 200);
+    writeJson(PRO_PROFILES_KEY, list);
+    if ($("proProfileName")) $("proProfileName").value = "";
+    renderProfiles();
+    toast("Unit profile saved: " + name);
+  }
+  function loadUnitProfile(id) {
+    var list = readProfiles(), e = null;
+    for (var i = 0; i < list.length; i++) { if (list[i].id === id) { e = list[i]; break; } }
+    if (!e) return;
+    applyForm(e.fields);
+    toast("Unit profile loaded: " + (e.name || "Untitled") + ".");
+  }
+  function deleteUnitProfile(id) {
+    var list = readProfiles().filter(function (e) { return e.id !== id; });
+    writeJson(PRO_PROFILES_KEY, list);
+    renderProfiles();
+    toast("Saved unit profile removed.");
+  }
+
+  /* annual bulk notice ZIP */
+  async function buildBulkNoticeZip() {
+    if (!isPro()) {
+      toast("Annual bulk notice ZIP is a Pro feature. Activate a license to use it.");
+      if (window.LeasePro) window.LeasePro.openModal();
+      return;
+    }
+    var list = readProfiles();
+    if (!list.length) { toast("Save at least one unit profile first."); return; }
+    var type = ($("proBatchType") && $("proBatchType").value) || "pay";
+    var svc = ($("proBatchDate") && $("proBatchDate").value) || isoPlus(0);
+    var orig = captureForm();
+    var btn = $("proBatchZipBtn");
+    if (btn) btn.disabled = true;
+    try {
+      var entries = [];
+      var errors = [];
+      var manifest = ["LeaseOrbit annual bulk notice ZIP", "Generated: " + new Date().toISOString(), "Notice type: " + type, "Date of service: " + svc, ""];
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i];
+        applyForm(e.fields);
+        $("notice-type").value = type;
+        toggleNoticeGroups();
+        applyNoticeDefaults();
+        $("notice-service-date").value = svc;
+        var m = buildNoticeModel();
+        if (!m.tenant || !m.premises) { errors.push((e.name || "unit") + ": missing tenant or premises"); continue; }
+        if (m.type !== "entry" && m.days === null) { errors.push((e.name || "unit") + ": no notice period for this state/type"); continue; }
+        var blocks = buildNoticeBlocks(m);
+        var bytes = await renderPdfBytes(blocks, noticeTitle(m) + " — " + m.st.name);
+        var code = $("notice-state").value || "CA";
+        var fn = "notice-" + slug(e.name) + "-" + type + "-" + code + ".pdf";
+        entries.push({ name: fn, data: bytes });
+        manifest.push("- " + (e.name || "unit") + " -> " + fn);
+      }
+      if (errors.length) manifest.push("", "Skipped:", errors.map(function (x) { return "- " + x; }).join("\n"));
+      manifest.push("", "Each notice was generated locally in the browser with that unit's saved profile. Not legal advice — verify notice periods, service rules and disclosures before serving.");
+      if (!entries.length) {
+        toast("No notices could be built: " + (errors[0] || "check saved unit profiles"));
+        return;
+      }
+      entries.push({ name: "manifest.txt", data: new TextEncoder().encode(manifest.join("\n")) });
+      var zipBytes = await buildZip(entries);
+      saveBlob(new Blob([zipBytes], { type: "application/zip" }), "leaseorbit-notices.zip");
+      toast("Notice ZIP downloaded — " + entries.length + " notice(s)" + (errors.length ? " (" + errors.length + " skipped)" : "") + ".");
+    } catch (err) {
+      console.error(err);
+      toast("Could not build the notice ZIP: " + (err && err.message ? err.message : "unknown error"));
+    } finally {
+      applyForm(orig);
+      refreshAll();
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  function applyProFeatures() {
+    renderProfiles();
+    renderBrandPreview();
+    refreshAll();
+    var bh = $("proBatchHint");
+    if (bh) bh.textContent = isPro()
+      ? "Pro active — one notice PDF per saved unit in one ZIP with the notice type and date of service chosen here."
+      : "Bulk notice ZIP is part of Pro — free keeps unlimited single notices and lease drafts.";
   }
 
   // ---------- Init ----------
@@ -1226,8 +1584,12 @@
     if (!BY_CODE[$("notice-state").value]) $("notice-state").value = "CA";
     if (!BY_CODE[$("lease-state").value]) $("lease-state").value = "CA";
     if (!restored) applyNoticeDefaults();
+    if ($("proBatchDate") && !$("proBatchDate").value) $("proBatchDate").value = isoPlus(0);
+    window.__toast = toast;
+    if (window.LeasePro) window.LeasePro.onChange(applyProFeatures);
     refreshAll();
     switchTab("notice");
+    applyProFeatures();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

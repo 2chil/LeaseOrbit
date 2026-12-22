@@ -16,7 +16,7 @@ LeaseOrbit is a free, static web tool for US small landlords and property manage
 - **Proof of Service**: optional second PDF page with service method checkboxes, server declaration and signature lines.
 - **Residential Lease Agreement draft**: parties, premises, term (fixed or month-to-month), rent, due date, grace period, late fee with statutory-cap warning, security deposit and return deadline, utilities, pets, subletting, early termination, entry, notices/default, additional terms, state disclosure checklist and signature block.
 - **Exports**: Letter-size vector PDF built locally with pdf-lib (no watermark, disclaimer printed on every page), print view, JSON backup/restore, optional localStorage autosave.
-- **Pro (planned, $19 one-time, not on sale)**: unlimited property/unit profiles, annual bulk notice ZIP, custom logo/letterhead, custom clause templates, notice history.
+- **Pro ($19 one-time, live)**: Gumroad https://2chil.gumroad.com/l/leaseorbit-pro · product ID `8MQfpz3RHKQnNP7edhxKTQ==` · `assets/pro.js` (`window.LeasePro`): unlimited property/unit profiles (free: 1), annual bulk notice ZIP (one notice PDF per saved unit), custom logo and letterhead. Storage keys `leaseorbit_pro_license`, `leaseorbit_profiles_v1`, `leaseorbit_brand_v1`.
 
 ## Privacy
 
