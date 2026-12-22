@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""LeaseOrbit live end-to-end test against https://runlocaltools.com/LeaseOrbit/ .
+"""LeaseOrbit live end-to-end test against https://leaseorbit.runlocaltools.com/ .
 
 Verifies the deployed GitHub Pages site:
-  * 2chil.github.io/LeaseOrbit/ -> 301 -> https://runlocaltools.com/LeaseOrbit/
+  * 2chil.github.io/LeaseOrbit/ -> 301 -> https://leaseorbit.runlocaltools.com/
   * all static pages/assets 200, canonical + JSON-LD + sitemap + robots live
   * load sample -> CA 3 business days -> deadline; TX 3 calendar days; WA just-cause warning
   * download pay-or-quit notice PDF (2 pages incl. Proof of Service, disclaimer on every page) and re-parse
   * download Residential Lease Agreement PDF (sections, FL radon disclosure) and re-parse
   * JSON backup / restore round trip
   * mobile 390x844 no overflow + notice PDF download
-  * network audit: only runlocaltools.com GETs, zero console/page errors, no cookies
+  * network audit: only leaseorbit.runlocaltools.com GETs, zero console/page errors, no cookies
 
 Run:
     FONTCONFIG_FILE=/workspace/work/ocr-tool/tests_dev/fonts.conf \
@@ -35,8 +35,8 @@ OUT = ROOT.parent / "test-output"
 SHOTS.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 
-BASE = "https://runlocaltools.com/LeaseOrbit/"
-HOST = "runlocaltools.com"
+BASE = "https://leaseorbit.runlocaltools.com/"
+HOST = "leaseorbit.runlocaltools.com"
 DISCLAIMER = "Not legal advice. Landlord-tenant statutes vary by state, county, and city (including rent-control and just-cause ordinances). Verify all notice periods and mandatory disclosures before serving or signing."
 results = []
 
@@ -84,7 +84,7 @@ async def main():
     # --- redirect + static ----------------------------------------------------
     st, _, loc = fetch("https://2chil.github.io/LeaseOrbit/", follow=False)
     check("2chil.github.io/LeaseOrbit/ -> 301", st == 301, st)
-    check("redirect target is https runlocaltools.com/LeaseOrbit/", loc.rstrip("/") == BASE.rstrip("/"), loc)
+    check("redirect target is https leaseorbit.runlocaltools.com/", loc.rstrip("/") == BASE.rstrip("/"), loc)
 
     for path in ["", "about.html", "faq.html", "privacy.html", "robots.txt", "sitemap.xml",
                  "assets/style.css", "assets/app.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
@@ -94,8 +94,8 @@ async def main():
 
     st, idx, _ = fetch(BASE)
     idx = idx.decode("utf-8", "ignore")
-    check("live canonical", '<link rel="canonical" href="https://runlocaltools.com/LeaseOrbit/"' in idx)
-    check("live og:image", "https://runlocaltools.com/LeaseOrbit/assets/og-image.png" in idx)
+    check("live canonical", '<link rel="canonical" href="https://leaseorbit.runlocaltools.com/"' in idx)
+    check("live og:image", "https://leaseorbit.runlocaltools.com/assets/og-image.png" in idx)
     check("live disclaimer in html", DISCLAIMER in norm(idx))
     check("live JSON-LD WebApplication", '"@type": "WebApplication"' in idx and '"@type": "FAQPage"' in idx)
     st, sm, _ = fetch(BASE + "sitemap.xml")
@@ -104,7 +104,7 @@ async def main():
     locs = [e.text for e in root.findall(".//s:loc", ns)]
     check("live sitemap 4 URLs", len(locs) == 4 and locs[0] == BASE, locs)
     st, rb, _ = fetch(BASE + "robots.txt")
-    check("live robots sitemap", b"Sitemap: https://runlocaltools.com/LeaseOrbit/sitemap.xml" in rb)
+    check("live robots sitemap", b"Sitemap: https://leaseorbit.runlocaltools.com/sitemap.xml" in rb)
     st, og, _ = fetch(BASE + "assets/og-image.png")
     check("live og-image 1200x630 PNG", og[:8] == b"\x89PNG\r\n\x1a\n" and int.from_bytes(og[16:20], "big") == 1200 and int.from_bytes(og[20:24], "big") == 630)
 
@@ -214,13 +214,13 @@ async def main():
         # network audit
         bad = []
         for r in reqs:
-            if not r["url"].startswith("https://" + HOST + "/LeaseOrbit/"):
+            if not r["url"].startswith("https://" + HOST + "/"):
                 bad.append(r["url"])
             if r["method"] != "GET":
                 bad.append(r["method"])
             if r["post"]:
                 bad.append("body:" + r["url"])
-        check("live: all requests are GET to runlocaltools.com/LeaseOrbit/", len(bad) == 0, bad[:5])
+        check("live: all requests are GET to leaseorbit.runlocaltools.com/", len(bad) == 0, bad[:5])
         cookies = await ctx.cookies()
         check("live: no cookies", len(cookies) == 0, cookies)
         check("live: zero console/page errors", len(errs) == 0, errs[:5])

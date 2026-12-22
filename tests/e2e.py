@@ -42,7 +42,7 @@ OUT = ROOT.parent / "test-output"
 SHOTS.mkdir(parents=True, exist_ok=True)
 OUT.mkdir(parents=True, exist_ok=True)
 
-CANONICAL = "https://runlocaltools.com/LeaseOrbit/"
+CANONICAL = "https://leaseorbit.runlocaltools.com/"
 DISCLAIMER = "Not legal advice. Landlord-tenant statutes vary by state, county, and city (including rent-control and just-cause ordinances). Verify all notice periods and mandatory disclosures before serving or signing."
 
 results = []
@@ -105,9 +105,9 @@ def static_checks(base):
 
     idx = htmls["index.html"]
     # canonical / og / twitter
-    check("index canonical", '<link rel="canonical" href="https://runlocaltools.com/LeaseOrbit/"' in idx)
-    check("index og:url", '<meta property="og:url" content="https://runlocaltools.com/LeaseOrbit/"' in idx)
-    check("index og:image", "https://runlocaltools.com/LeaseOrbit/assets/og-image.png" in idx)
+    check("index canonical", '<link rel="canonical" href="https://leaseorbit.runlocaltools.com/"' in idx)
+    check("index og:url", '<meta property="og:url" content="https://leaseorbit.runlocaltools.com/"' in idx)
+    check("index og:image", "https://leaseorbit.runlocaltools.com/assets/og-image.png" in idx)
     check("index twitter summary_large_image", 'name="twitter:card" content="summary_large_image"' in idx)
     for p in ["about.html", "faq.html", "privacy.html"]:
         check("canonical " + p, ('<link rel="canonical" href="' + CANONICAL + p + '"') in htmls[p])
@@ -147,7 +147,7 @@ def static_checks(base):
     locs = [e.text for e in root.findall(".//s:loc", ns)]
     check("sitemap 4 URLs", locs == [CANONICAL, CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html"], locs)
     st, rb = http_get(base + "/robots.txt")
-    check("robots sitemap line", b"Sitemap: https://runlocaltools.com/LeaseOrbit/sitemap.xml" in rb)
+    check("robots sitemap line", b"Sitemap: https://leaseorbit.runlocaltools.com/sitemap.xml" in rb)
 
     # disclaimer on every page
     for p in PAGES:
@@ -170,7 +170,7 @@ def static_checks(base):
 
     # no third-party resources loaded by index (only footer links)
     srcs = re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', idx)
-    ext = [s for s in srcs if s.startswith("http") and "runlocaltools.com/LeaseOrbit/" not in s]
+    ext = [s for s in srcs if s.startswith("http") and "leaseorbit.runlocaltools.com/" not in s]
     check("no third-party script/style/img on index", len(ext) == 0, ext)
 
     # Pro planned wording

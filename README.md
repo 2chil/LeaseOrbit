@@ -2,7 +2,7 @@
 
 **State-aware landlord notices & residential lease drafts — 100% in your browser.**
 
-Live: https://runlocaltools.com/LeaseOrbit/
+Live: https://leaseorbit.runlocaltools.com/
 
 LeaseOrbit is a free, static web tool for US small landlords and property managers. It generates four landlord notices for all 50 states and DC — with the state's statutory period and citation pre-filled and deadline math — plus a Residential Lease Agreement draft with a state disclosure checklist. Every byte of tenant and property data stays in the browser tab: no upload, no account, no analytics, no cookies.
 

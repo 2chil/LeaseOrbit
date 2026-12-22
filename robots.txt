@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://runlocaltools.com/LeaseOrbit/sitemap.xml
+Sitemap: https://leaseorbit.runlocaltools.com/sitemap.xml
