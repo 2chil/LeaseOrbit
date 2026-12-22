@@ -18,6 +18,15 @@
 
   function $(id) { return document.getElementById(id); }
 
+  /* GA4 event helper — Consent Mode v2 default is set in <head>; gtag drops
+   * storage (cookieless) until the visitor accepts in the consent banner. */
+  function track(name, params) {
+    try {
+      if (typeof window.rltTrack === 'function') window.rltTrack(name, params || {});
+      else if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    } catch (e) { /* analytics must never break the tool */ }
+  }
+
   function maskKey(key) {
     var k = String(key || '');
     if (k.length <= 8) return '••••';
@@ -112,8 +121,8 @@
 
   async function activate(rawKey) {
     var key = String(rawKey || '').trim();
-    if (!key) { setLicenseStatus('Paste your Gumroad license key first.', 'error'); return false; }
-    if (key.length < 8) { setLicenseStatus('That doesn\u2019t look like a Gumroad license key. Paste the full key from your receipt.', 'error'); return false; }
+    if (!key) { setLicenseStatus('Paste your Gumroad license key first.', 'error'); track('pro_activate', { result: 'empty' }); return false; }
+    if (key.length < 8) { setLicenseStatus('That doesn\u2019t look like a Gumroad license key. Paste the full key from your receipt.', 'error'); track('pro_activate', { result: 'short' }); return false; }
     setLicenseStatus('Verifying your license with Gumroad…', 'pending');
     var btn = $('btnActivate');
     if (btn) btn.disabled = true;
@@ -125,11 +134,13 @@
         var problem = licensePurchaseProblem(p);
         if (problem) {
           setLicenseStatus(problem, 'error');
+          track('pro_activate', { result: 'inactive' });
           return false;
         }
         var now = Date.now();
         pro = { active: true, key: key, email: p.email || '', activatedAt: now, checkedAt: now };
         persistLicense();
+        track('pro_activate', { result: 'success' });
         applyUI();
         setLicenseStatus('Pro unlocked on this browser.', 'success');
         if (window.__toast) window.__toast('Pro unlocked on this browser — unit profiles, bulk notice ZIP and letterhead are ready.');
@@ -138,9 +149,11 @@
         return true;
       }
       setLicenseStatus('That license key wasn\u2019t recognized for ' + PRODUCT_NAME + '. Check for typos and paste the key from your Gumroad receipt.', 'error');
+      track('pro_activate', { result: 'invalid' });
       return false;
     } catch (err) {
       setLicenseStatus('Couldn\u2019t reach Gumroad to verify the key. Check your connection and try again.', 'error');
+      track('pro_activate', { result: 'error' });
       return false;
     } finally {
       if (btn) btn.disabled = false;
@@ -217,6 +230,16 @@
     if (activateBtn) activateBtn.addEventListener('click', function () { openModal(); });
     var stateLink = $('proModalBuy');
     if (stateLink) stateLink.setAttribute('href', PRODUCT_URL);
+    /* GA4: Pro buy-button clicks (never sends the license key or email) */
+    var buyLinks = document.querySelectorAll('a[href*="gumroad.com/l/"]');
+    for (var i = 0; i < buyLinks.length; i++) {
+      (function (a) {
+        a.addEventListener('click', function () {
+          var placement = a.id === 'proBuyBtn' ? 'section' : (a.id === 'proModalBuy' ? 'modal' : 'faq');
+          track('pro_buy_click', { placement: placement });
+        });
+      })(buyLinks[i]);
+    }
   }
 
   function init() {

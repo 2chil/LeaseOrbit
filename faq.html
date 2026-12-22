@@ -3,6 +3,29 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('leaseorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-5N5G32S2T2');
+  window.rltTrack = window.rltTrack || function (name, params) {
+    try { gtag('event', name, params || {}); } catch (e) {}
+  };
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5N5G32S2T2"></script>
 <title>FAQ — LeaseOrbit landlord notices &amp; lease generator</title>
 <meta name="description" content="LeaseOrbit FAQ: free local landlord notices for 50 states + DC — deadline counting, proof of service, the lease draft, PDF export and privacy." />
 <link rel="canonical" href="https://leaseorbit.runlocaltools.com/faq.html" />
@@ -24,7 +47,7 @@
   "mainEntity": [
     { "@type": "Question", "name": "Is LeaseOrbit free?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. All four landlord notices, the 50-state + DC reference table, deadline math, the proof of service page, the residential lease draft and the vector PDF export are free. No account, no payment and no email are required. A Pro tier at a one-time $19 is planned for multi-property features and is not on sale yet." } },
     { "@type": "Question", "name": "Is LeaseOrbit legal advice?", "acceptedAnswer": { "@type": "Answer", "text": "No. Not legal advice. Landlord-tenant statutes vary by state, county, and city (including rent-control and just-cause ordinances). Verify all notice periods and mandatory disclosures before serving or signing. LeaseOrbit is not a law firm and does not provide attorney services." } },
-    { "@type": "Question", "name": "Does LeaseOrbit upload my tenant's information?", "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs in your browser tab. Tenant names, addresses, amounts and lease terms are never sent to a server: the page loads only its own files, has no analytics, no advertisements and no cookies. JSON backups stay on your device." } },
+    { "@type": "Question", "name": "Does LeaseOrbit upload my tenant's information?", "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs in your browser tab. Tenant names, addresses, amounts and lease terms are never sent to a server: the page loads only its own files; with your consent, Google Analytics 4 counts page views and anonymous button clicks only — no advertisements and nothing about your tenant data. JSON backups stay on your device." } },
     { "@type": "Question", "name": "Which states are covered?", "acceptedAnswer": { "@type": "Answer", "text": "All 50 states and the District of Columbia — 51 jurisdictions. Each row of the reference table carries the pay-or-quit, cure-or-quit, month-to-month termination and entry-notice periods with the statute citation. County and city ordinances can add rules and are not checked." } },
     { "@type": "Question", "name": "Which notice types can I generate?", "acceptedAnswer": { "@type": "Answer", "text": "Pay or Quit (nonpayment of rent), Cure or Quit (lease violation), Lease Termination / Notice to Vacate (end of tenancy or non-renewal) and Notice of Entry (landlord access). Each pre-fills the state's statutory period and citation, and you can override the number of days." } },
     { "@type": "Question", "name": "How does the deadline calculator count days?", "acceptedAnswer": { "@type": "Answer", "text": "It counts forward from the date of service. For calendar-day states it adds the notice period to the service date; for business-day states (California, Florida, Georgia, Hawaii, Nevada and Utah) it skips weekends and federal holidays. It shows the expiration date and the earliest next step (the following day, or next business day for business-day states). Many statutes exclude the day of service or treat court holidays differently — confirm the counting rule in the cited statute." } },
@@ -69,7 +92,7 @@
     <div class="faq-list" style="margin-top:18px">
       <details open><summary>Is LeaseOrbit free?</summary><p>Yes. All four landlord notices, the 50-state + DC reference table, deadline math, the proof of service page, the residential lease draft and the vector PDF export are free. No account, no payment and no email are required. A Pro tier at a one-time $19 is planned for multi-property features and is not on sale yet.</p></details>
       <details><summary>Is LeaseOrbit legal advice?</summary><p>No. Not legal advice. Landlord-tenant statutes vary by state, county, and city (including rent-control and just-cause ordinances). Verify all notice periods and mandatory disclosures before serving or signing. LeaseOrbit is not a law firm and does not provide attorney services.</p></details>
-      <details><summary>Does LeaseOrbit upload my tenant's information?</summary><p>No. Everything runs in your browser tab. Tenant names, addresses, amounts and lease terms are never sent to a server: the page loads only its own files, has no analytics, no advertisements and no cookies. JSON backups stay on your device.</p></details>
+      <details><summary>Does LeaseOrbit upload my tenant's information?</summary><p>No. Everything runs in your browser tab. Tenant names, addresses, amounts and lease terms are never sent to a server: the page loads only its own files; with your consent, Google Analytics 4 counts page views and anonymous button clicks only — no advertisements and nothing about your tenant data. JSON backups stay on your device.</p></details>
       <details><summary>Which states are covered?</summary><p>All 50 states and the District of Columbia — 51 jurisdictions. Each row of the reference table carries the pay-or-quit, cure-or-quit, month-to-month termination and entry-notice periods with the statute citation. County and city ordinances can add rules and are not checked.</p></details>
       <details><summary>Which notice types can I generate?</summary><p>Pay or Quit (nonpayment of rent), Cure or Quit (lease violation), Lease Termination / Notice to Vacate (end of tenancy or non-renewal) and Notice of Entry (landlord access). Each pre-fills the state's statutory period and citation, and you can override the number of days.</p></details>
       <details><summary>How does the deadline calculator count days?</summary><p>It counts forward from the date of service. For calendar-day states it adds the notice period to the service date; for business-day states (California, Florida, Georgia, Hawaii, Nevada and Utah) it skips weekends and federal holidays. It shows the expiration date and the earliest next step (the following day, or next business day for business-day states). Many statutes exclude the day of service or treat court holidays differently — confirm the counting rule in the cited statute.</p></details>
@@ -112,5 +135,6 @@
     <a href="https://invoorbit.runlocaltools.com/">InvoOrbit</a>
   </div>
 </footer>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

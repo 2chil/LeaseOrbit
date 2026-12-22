@@ -3,6 +3,29 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('leaseorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-5N5G32S2T2');
+  window.rltTrack = window.rltTrack || function (name, params) {
+    try { gtag('event', name, params || {}); } catch (e) {}
+  };
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5N5G32S2T2"></script>
 <title>About LeaseOrbit — local landlord notices &amp; lease drafts</title>
 <meta name="description" content="About LeaseOrbit: a free browser-local US landlord notice (50 states + DC) and residential lease draft generator with statute citations. Not legal advice." />
 <link rel="canonical" href="https://leaseorbit.runlocaltools.com/about.html" />
@@ -46,7 +69,7 @@
     <div class="disclaimer-inline"><strong>Not legal advice.</strong> Landlord-tenant statutes vary by state, county, and city (including rent-control and just-cause ordinances). Verify all notice periods and mandatory disclosures before serving or signing.</div>
 
     <div class="prose-card" style="margin:14px 0 22px">
-      <strong>What it is:</strong> LeaseOrbit is a free, browser-local document-preparation tool for US small landlords and property managers. It builds four landlord notices (Pay or Quit, Cure or Quit, Lease Termination / Notice to Vacate, Notice of Entry) for all 50 states and DC, with the state's statutory period and citation pre-filled, deadline math and an optional Proof of Service page — plus a Residential Lease Agreement draft with a state disclosure checklist and signature block. Everything runs in your browser: nothing is uploaded, no account is needed, and no analytics or cookies are used.
+      <strong>What it is:</strong> LeaseOrbit is a free, browser-local document-preparation tool for US small landlords and property managers. It builds four landlord notices (Pay or Quit, Cure or Quit, Lease Termination / Notice to Vacate, Notice of Entry) for all 50 states and DC, with the state's statutory period and citation pre-filled, deadline math and an optional Proof of Service page — plus a Residential Lease Agreement draft with a state disclosure checklist and signature block. Everything runs in your browser: nothing is uploaded and no account is needed. With your consent Google Analytics 4 counts page views and anonymous button clicks — never tenant or lease data — and until you accept, analytics storage is denied.
     </div>
 
     <h2>Why it exists</h2>
@@ -70,7 +93,7 @@
     </ul>
 
     <h2>Privacy by design</h2>
-    <p>The page loads only its own files: HTML, the stylesheet, the JavaScript, the bundled pdf-lib library and the built-in state reference data. No analytics, no advertising, no fonts or scripts from third parties. See the <a href="privacy.html">privacy policy</a> for details.</p>
+    <p>The page loads only its own files: HTML, the stylesheet, the JavaScript, the bundled pdf-lib library and the built-in state reference data. No advertising and no third-party fonts. With your consent, Google Analytics 4 counts page views and anonymous button clicks only (see the <a href="privacy.html#cookies">cookie section</a>). See the <a href="privacy.html">privacy policy</a> for details.</p>
 
     <h2>Part of RunLocalTools</h2>
     <p>LeaseOrbit is one of a family of free browser-local tools published at <a href="https://runlocaltools.com/">runlocaltools.com</a> — including SnipBG, TextOrbit, SignLane, Save Image As, GridToSheet, WaveOrbit, UpscaleNest and InvoOrbit.</p>
@@ -109,5 +132,6 @@
     <a href="https://invoorbit.runlocaltools.com/">InvoOrbit</a>
   </div>
 </footer>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

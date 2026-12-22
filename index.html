@@ -3,6 +3,29 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('leaseorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-5N5G32S2T2');
+  window.rltTrack = window.rltTrack || function (name, params) {
+    try { gtag('event', name, params || {}); } catch (e) {}
+  };
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-5N5G32S2T2"></script>
 <title>LeaseOrbit — Free Local Landlord Notice &amp; Lease Generator</title>
 <meta name="description" content="Make state-aware landlord notices (pay or quit, cure or quit, notice to vacate, entry) and a residential lease draft for 50 states + DC. Vector PDF, 100% local." />
 <link rel="canonical" href="https://leaseorbit.runlocaltools.com/" />
@@ -68,7 +91,7 @@
         {
           "@type": "Question",
           "name": "Does LeaseOrbit upload my tenant's information?",
-          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs in your browser tab. Tenant names, addresses, amounts and lease terms are never sent to a server: the page makes no network requests after loading its own files, has no analytics and sets no cookies. JSON backups stay on your device." }
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Everything runs in your browser tab. Tenant names, addresses, amounts and lease terms are never sent to a server: the page loads only its own files and, only after you accept cookies, Google Analytics 4 for anonymous page views and button clicks. JSON backups stay on your device." }
         },
         {
           "@type": "Question",
@@ -606,7 +629,7 @@
     <h2>Frequently asked questions</h2>
     <div class="faq-list">
       <details open><summary>Is LeaseOrbit legal advice?</summary><p>No. Not legal advice. Landlord-tenant statutes vary by state, county, and city (including rent-control and just-cause ordinances). Verify all notice periods and mandatory disclosures before serving or signing. LeaseOrbit is a document-preparation helper with a reference table built from state statutes.</p></details>
-      <details><summary>Does LeaseOrbit upload my tenant's information?</summary><p>No. Everything runs in your browser tab. Tenant names, addresses, amounts and lease terms are never sent to a server: the page makes no network requests after loading its own files, has no analytics and sets no cookies. JSON backups stay on your device.</p></details>
+      <details><summary>Does LeaseOrbit upload my tenant's information?</summary><p>No. Everything runs in your browser tab. Tenant names, addresses, amounts and lease terms are never sent to a server: the page loads only its own files and, only after you accept cookies, Google Analytics 4 for anonymous page views and button clicks. JSON backups stay on your device.</p></details>
       <details><summary>Which notice types are included?</summary><p>Four: Pay or Quit (nonpayment of rent), Cure or Quit (lease violation), Lease Termination / Notice to Vacate (end of tenancy or non-renewal) and Notice of Entry (landlord access). Each pre-fills the state's statutory period and citation and lets you override it.</p></details>
       <details><summary>How are notice deadlines calculated?</summary><p>Enter the date of service and the notice period. LeaseOrbit adds calendar days, or business days (skipping weekends and federal holidays) for states that count business days such as California, Florida and Hawaii. It shows the expiration date and the earliest next step; always confirm court holiday rules and the statute.</p></details>
       <details><summary>Does the residential lease include state-specific disclosures?</summary><p>It includes a disclosure checklist for the selected state — lead-based paint, state deposit rules, rent-control/just-cause checks, and commonly required state items such as Florida's radon statement or New Jersey's Truth in Renting statement — plus a signature block. It is a draft: verify what your state and city require before signing.</p></details>
@@ -614,6 +637,16 @@
       <details><summary>Do you have a Pro plan?</summary><p>Yes. LeaseOrbit Pro is an optional one-time $19 lifetime license: unlimited saved property and unit profiles (free: 1 saved unit), an annual bulk notice ZIP (one notice PDF per saved unit), and a custom logo and letterhead on notices, lease drafts and PDFs. The free tool stays free. Buy it on Gumroad at <a href="https://2chil.gumroad.com/l/leaseorbit-pro" target="_blank" rel="noopener">2chil.gumroad.com/l/leaseorbit-pro</a>; open the Pro section and click “Already bought? Activate license”.</p></details>
     </div>
     <p class="small muted" style="margin-top:14px">More questions? See the <a href="faq.html">full FAQ</a>, <a href="about.html">about LeaseOrbit</a> or the <a href="privacy.html">privacy policy</a>.</p>
+  </section>
+  <!-- ============ Guides ============ -->
+  <section class="section container-narrow" id="guides">
+    <h2>Landlord notice &amp; lease guides</h2>
+    <ul>
+      <li><strong><a href="3-day-notice-to-pay-or-quit.html">3-day notice to pay or quit</a></strong> — the states that use one, what it must say and how to serve it.</li>
+      <li><strong><a href="california-3-day-notice-template.html">California 3-day notice template</a></strong> — CCP § 1161(2), business-day counting and cure or quit.</li>
+      <li><strong><a href="eviction-notice-generator-by-state.html">Eviction notice generator by state</a></strong> — pay or quit, cure or quit and notice to vacate periods for 50 states + DC.</li>
+      <li><strong><a href="free-residential-lease-agreement-template.html">Residential lease agreement template</a></strong> — what a lease should include and the state disclosures to check.</li>
+    </ul>
   </section>
 </main>
 
@@ -686,5 +719,6 @@
 <script src="assets/state-data.js"></script>
 <script src="assets/pro.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

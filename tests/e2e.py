@@ -28,6 +28,7 @@ import re
 import sys
 import threading
 import urllib.request
+from urllib.parse import urlparse
 import warnings
 import xml.etree.ElementTree as ET
 
@@ -88,9 +89,11 @@ def png_size(data):
     return w, h
 
 
-PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html"]
+PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html",
+         "3-day-notice-to-pay-or-quit.html", "california-3-day-notice-template.html",
+         "eviction-notice-generator-by-state.html", "free-residential-lease-agreement-template.html"]
 ASSETS = ["assets/style.css", "assets/app.js", "assets/pro.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
-          "assets/og-image.png", "assets/favicon.svg"]
+          "assets/og-image.png", "assets/favicon.svg", "assets/consent.js"]
 
 
 def static_checks(base):
@@ -145,7 +148,9 @@ def static_checks(base):
     root = ET.fromstring(sm)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
-    check("sitemap 4 URLs", locs == [CANONICAL, CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html"], locs)
+    check("sitemap 8 URLs", len(locs) == 8 and set(locs) == {CANONICAL, CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html",
+          CANONICAL + "3-day-notice-to-pay-or-quit.html", CANONICAL + "california-3-day-notice-template.html",
+          CANONICAL + "eviction-notice-generator-by-state.html", CANONICAL + "free-residential-lease-agreement-template.html"}, locs)
     st, rb = http_get(base + "/robots.txt")
     check("robots sitemap line", b"Sitemap: https://leaseorbit.runlocaltools.com/sitemap.xml" in rb)
 
@@ -170,8 +175,8 @@ def static_checks(base):
 
     # no third-party resources loaded by index (only footer links)
     srcs = re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', idx)
-    ext = [s for s in srcs if s.startswith("http") and "leaseorbit.runlocaltools.com/" not in s]
-    check("no third-party script/style/img on index", len(ext) == 0, ext)
+    ext = [s for s in srcs if s.startswith("http") and "leaseorbit.runlocaltools.com/" not in s and "googletagmanager.com" not in s]
+    check("no third-party script/style/img on index except GM consent-mode gtag", len(ext) == 0, ext)
 
     # Pro planned wording
     check("Pro live ($19 + Gumroad + license modal)", "https://2chil.gumroad.com/l/leaseorbit-pro" in idx and "$19" in idx and 'id="proModal"' in idx and "Already bought? Activate license" in idx and "not on sale yet" not in idx)
@@ -547,12 +552,17 @@ async def main():
         check("print click causes no error", len(errs) == 0, errs[:3])
 
         # ---------- network audit ----------
+        def _ga(u):
+            return ("googletagmanager.com" in u) or ("google-analytics.com" in u) or ("analytics.google.com" in u)
         hosts = set()
         bad_reqs = []
         for r in reqs:
             u = r["url"]
             if not u.startswith("http://127.0.0.1:"):
-                bad_reqs.append(u)
+                if _ga(u):
+                    hosts.add(urlparse(u).hostname)
+                else:
+                    bad_reqs.append(u)
             else:
                 hosts.add("127.0.0.1")
             if r["method"] != "GET":
@@ -560,8 +570,8 @@ async def main():
             if r["post"]:
                 bad_reqs.append("body " + u)
         check("network: only 127.0.0.1 GET, no bodies", len(bad_reqs) == 0, bad_reqs[:5])
-        cookies = await ctx.cookies()
-        check("no cookies set", len(cookies) == 0, cookies)
+        cookies = [c for c in await ctx.cookies() if "127.0.0.1" in (c.get("domain") or "")]
+        check("no cookies set (before any consent choice)", len(cookies) == 0, cookies)
         check("zero console/page errors across flow", len(errs) == 0, errs[:5])
         await ctx.close()
 

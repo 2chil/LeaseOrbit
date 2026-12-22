@@ -91,7 +91,9 @@ async def main():
     check("redirect target is https leaseorbit.runlocaltools.com/", loc.rstrip("/") == BASE.rstrip("/"), loc)
 
     for path in ["", "about.html", "faq.html", "privacy.html", "robots.txt", "sitemap.xml",
-                 "assets/style.css", "assets/app.js", "assets/pro.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
+                 "3-day-notice-to-pay-or-quit.html", "california-3-day-notice-template.html",
+                 "eviction-notice-generator-by-state.html", "free-residential-lease-agreement-template.html",
+                 "assets/consent.js", "assets/style.css", "assets/app.js", "assets/pro.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
                  "assets/og-image.png", "assets/favicon.svg", "404.html"]:
         st, body, _ = fetch(BASE + path)
         check("live 200: /" + path, st == 200 and len(body) > 0, st)
@@ -106,7 +108,7 @@ async def main():
     root = ET.fromstring(sm)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
-    check("live sitemap 4 URLs", len(locs) == 4 and locs[0] == BASE, locs)
+    check("live sitemap 8 URLs", len(locs) == 8 and locs[0] == BASE and BASE + "3-day-notice-to-pay-or-quit.html" in locs and BASE + "california-3-day-notice-template.html" in locs and BASE + "eviction-notice-generator-by-state.html" in locs and BASE + "free-residential-lease-agreement-template.html" in locs, locs)
     st, rb, _ = fetch(BASE + "robots.txt")
     check("live robots sitemap", b"Sitemap: https://leaseorbit.runlocaltools.com/sitemap.xml" in rb)
     st, og, _ = fetch(BASE + "assets/og-image.png")
@@ -216,15 +218,17 @@ async def main():
         check("live: JSON restore", (await page.input_value("#notice-tenant")) == "Live Backup Tenant")
 
         # network audit
+        def _ga(u):
+            return ("googletagmanager.com" in u) or ("google-analytics.com" in u) or ("analytics.google.com" in u)
         bad = []
         for r in reqs:
-            if not r["url"].startswith("https://" + HOST + "/"):
+            if not r["url"].startswith("https://" + HOST + "/") and not _ga(r["url"]):
                 bad.append(r["url"])
             if r["method"] != "GET":
                 bad.append(r["method"])
             if r["post"]:
                 bad.append("body:" + r["url"])
-        check("live: all requests are GET to leaseorbit.runlocaltools.com/", len(bad) == 0, bad[:5])
+        check("live: all requests are GET to leaseorbit.runlocaltools.com/ (or GA4)", len(bad) == 0, bad[:5])
         cookies = await ctx.cookies()
         check("live: no cookies", len(cookies) == 0, cookies)
         check("live: zero console/page errors", len(errs) == 0, errs[:5])

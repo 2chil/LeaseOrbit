@@ -1,5 +1,5 @@
 /* LeaseOrbit — state-aware landlord notices & residential lease drafts.
-   100% browser-local: no network request, no analytics, no upload. */
+   100% browser-local: no upload; optional Google Analytics 4 only after consent. */
 (function () {
   "use strict";
 
@@ -7,6 +7,15 @@
   var STATES = DATA.states;
   var BY_CODE = {};
   STATES.forEach(function (s) { BY_CODE[s.code] = s; });
+
+  /* GA4 event helper — Consent Mode v2 default is set in <head>; gtag drops
+   * storage (cookieless) until the visitor accepts in the consent banner. */
+  function track(name, params) {
+    try {
+      if (typeof window.rltTrack === 'function') window.rltTrack(name, params || {});
+      else if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    } catch (e) { /* analytics must never break the tool */ }
+  }
 
   var APP_NAME = "LeaseOrbit";
   var STORAGE_KEY = "leaseorbit_draft_v1";
@@ -968,6 +977,7 @@
     var fn = "leaseorbit-notice-" + m.type + "-" + m.code + "-" + (m.serviceDate || "undated") + ".pdf";
     try {
       await downloadPdf(blocks, fn, noticeTitle(m) + " — " + m.st.name);
+      track("pdf_export", { kind: "notice", pro: isPro() });
       toast("Notice PDF downloaded (" + fn + ")");
     } catch (e) {
       console.error(e);
@@ -982,6 +992,7 @@
     var fn = "leaseorbit-residential-lease-" + l.code + ".pdf";
     try {
       await downloadPdf(blocks, fn, "Residential Lease Agreement — " + l.st.name);
+      track("pdf_export", { kind: "residential_lease", pro: isPro() });
       toast("Lease PDF downloaded (" + fn + ")");
     } catch (e) {
       console.error(e);
@@ -1231,7 +1242,7 @@
     });
     if ($("proBatchZipBtn")) $("proBatchZipBtn").addEventListener("click", buildBulkNoticeZip);
     if ($("proLogoBtn")) $("proLogoBtn").addEventListener("click", function () {
-      if (!isPro()) { toast("Logo is a Pro feature. Activate a license to use it."); if (window.LeasePro) window.LeasePro.openModal(); return; }
+      if (!isPro()) { toast("Logo is a Pro feature. Activate a license to use it."); track("pro_gate_click", { feature: "logo" }); if (window.LeasePro) window.LeasePro.openModal(); return; }
       $("proLogoInput").click();
     });
     if ($("proLogoInput")) $("proLogoInput").addEventListener("change", function (e) {
@@ -1387,7 +1398,7 @@
   }
   function setProLogoFromFile(file) {
     if (!file) return;
-    if (!isPro()) { toast("Logo is a Pro feature. Activate a license to use it."); if (window.LeasePro) window.LeasePro.openModal(); return; }
+    if (!isPro()) { toast("Logo is a Pro feature. Activate a license to use it."); track("pro_gate_click", { feature: "logo" }); if (window.LeasePro) window.LeasePro.openModal(); return; }
     if (!/^image\/(png|jpeg)$/i.test(file.type) || file.size > 1024 * 1024) { toast("Use a PNG or JPG logo under 1 MB."); return; }
     var reader = new FileReader();
     reader.onload = function () {
@@ -1414,7 +1425,7 @@
     toast("Logo removed.");
   }
   function saveProLetterhead() {
-    if (!isPro()) { toast("Letterhead is a Pro feature. Activate a license to use it."); if (window.LeasePro) window.LeasePro.openModal(); return; }
+    if (!isPro()) { toast("Letterhead is a Pro feature. Activate a license to use it."); track("pro_gate_click", { feature: "letterhead" }); if (window.LeasePro) window.LeasePro.openModal(); return; }
     var li = $("proLetterheadInput");
     var text = li ? String(li.value || "").trim().slice(0, 120) : "";
     var b = proBrand();
@@ -1455,6 +1466,7 @@
     var list = readProfiles();
     if (!isPro() && list.length >= 1) {
       toast("Free saves 1 unit profile slot. Unlock Pro for unlimited units and the bulk notice ZIP.");
+      track("pro_gate_click", { feature: "unit_profiles" });
       if (window.LeasePro) window.LeasePro.openModal();
       return;
     }
@@ -1484,6 +1496,7 @@
   async function buildBulkNoticeZip() {
     if (!isPro()) {
       toast("Annual bulk notice ZIP is a Pro feature. Activate a license to use it.");
+      track("pro_gate_click", { feature: "bulk_notice_zip" });
       if (window.LeasePro) window.LeasePro.openModal();
       return;
     }

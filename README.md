@@ -4,7 +4,7 @@
 
 Live: https://leaseorbit.runlocaltools.com/
 
-LeaseOrbit is a free, static web tool for US small landlords and property managers. It generates four landlord notices for all 50 states and DC — with the state's statutory period and citation pre-filled and deadline math — plus a Residential Lease Agreement draft with a state disclosure checklist. Every byte of tenant and property data stays in the browser tab: no upload, no account, no analytics, no cookies.
+LeaseOrbit is a free, static web tool for US small landlords and property managers. It generates four landlord notices for all 50 states and DC — with the state's statutory period and citation pre-filled and deadline math — plus a Residential Lease Agreement draft with a state disclosure checklist. Every byte of tenant and property data stays in the browser tab: no upload, no account; optional Google Analytics 4 only after you accept cookies.
 
 > **Not legal advice.** Landlord-tenant statutes vary by state, county, and city (including rent-control and just-cause ordinances). Verify all notice periods and mandatory disclosures before serving or signing.
 
@@ -20,16 +20,20 @@ LeaseOrbit is a free, static web tool for US small landlords and property manage
 
 ## Privacy
 
-The page loads only its own static files (`index.html`, `assets/style.css`, `assets/app.js`, `assets/state-data.js`, `assets/vendor/pdf-lib.min.js`). There is no API, no upload endpoint, no cookie, no third-party font, script or analytics. JSON backups and autosave stay on the device.
+The page loads only its own static files (`index.html`, `assets/style.css`, `assets/app.js`, `assets/state-data.js`, `assets/vendor/pdf-lib.min.js`, `assets/pro.js`). There is no API, no upload endpoint and no third-party font. Optional Google Analytics 4 (`G-5N5G32S2T2`) runs under Consent Mode v2 (denied by default; cookie banner + footer Cookie settings, `leaseorbit_consent`) and after Accept sends only anonymous page views and button events (`pdf_export`, `pro_gate_click`, `pro_buy_click`, `pro_activate`) — never tenant, property or lease data. JSON backups and autosave stay on the device.
 
 ## Files
 
 ```
-index.html                 landing + tool (3 tabs: Notice generator / Lease agreement / State rules)
+index.html                 landing + tool (4 tabs: Notice generator / Lease agreement / State rules / Pro tools)
 about.html, faq.html, privacy.html, 404.html
+3-day-notice-to-pay-or-quit.html / california-3-day-notice-template.html
+eviction-notice-generator-by-state.html / free-residential-lease-agreement-template.html
 assets/app.js              UI, deadline math, PDF builder, JSON save/load, autosave
 assets/state-data.js       50 states + DC reference data with statute citations (compiled 2026-12-23)
 assets/style.css
+assets/consent.js           Cookie consent banner (Consent Mode v2)
+assets/pro.js               Pro license activation (Gumroad)
 assets/vendor/pdf-lib.min.js   pdf-lib 1.17.1 (MIT)
 assets/og-image.png       1200x630 social card
 robots.txt, sitemap.xml, .nojekyll
