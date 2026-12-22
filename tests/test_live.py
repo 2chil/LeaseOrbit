@@ -84,6 +84,10 @@ async def main():
     # --- redirect + static ----------------------------------------------------
     st, _, loc = fetch("https://2chil.github.io/LeaseOrbit/", follow=False)
     check("2chil.github.io/LeaseOrbit/ -> 301", st == 301, st)
+    if loc and loc.rstrip("/") != BASE.rstrip("/"):
+        st2, _, loc2 = fetch(loc, follow=False)
+        check("legacy runlocaltools.com/LeaseOrbit/ -> 301", st2 == 301, st2)
+        loc = loc2
     check("redirect target is https leaseorbit.runlocaltools.com/", loc.rstrip("/") == BASE.rstrip("/"), loc)
 
     for path in ["", "about.html", "faq.html", "privacy.html", "robots.txt", "sitemap.xml",
