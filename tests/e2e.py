@@ -91,7 +91,7 @@ def png_size(data):
 
 PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html",
          "3-day-notice-to-pay-or-quit.html", "california-3-day-notice-template.html",
-         "eviction-notice-generator-by-state.html", "free-residential-lease-agreement-template.html"]
+         "eviction-notice-generator-by-state.html", "free-residential-lease-agreement-template.html", "turbotenant-lease-alternative.html"]
 ASSETS = ["assets/style.css", "assets/app.js", "assets/pro.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
           "assets/og-image.png", "assets/favicon.svg", "assets/consent.js"]
 
@@ -148,9 +148,10 @@ def static_checks(base):
     root = ET.fromstring(sm)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
-    check("sitemap 8 URLs", len(locs) == 8 and set(locs) == {CANONICAL, CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html",
+    check("sitemap 9 URLs", len(locs) == 9 and set(locs) == {CANONICAL, CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html",
           CANONICAL + "3-day-notice-to-pay-or-quit.html", CANONICAL + "california-3-day-notice-template.html",
-          CANONICAL + "eviction-notice-generator-by-state.html", CANONICAL + "free-residential-lease-agreement-template.html"}, locs)
+          CANONICAL + "eviction-notice-generator-by-state.html", CANONICAL + "free-residential-lease-agreement-template.html",
+          CANONICAL + "turbotenant-lease-alternative.html"}, locs)
     st, rb = http_get(base + "/robots.txt")
     check("robots sitemap line", b"Sitemap: https://leaseorbit.runlocaltools.com/sitemap.xml" in rb)
 

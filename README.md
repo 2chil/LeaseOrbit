@@ -29,6 +29,7 @@ index.html                 landing + tool (4 tabs: Notice generator / Lease agre
 about.html, faq.html, privacy.html, 404.html
 3-day-notice-to-pay-or-quit.html / california-3-day-notice-template.html
 eviction-notice-generator-by-state.html / free-residential-lease-agreement-template.html
+turbotenant-lease-alternative.html
 assets/app.js              UI, deadline math, PDF builder, JSON save/load, autosave
 assets/state-data.js       50 states + DC reference data with statute citations (compiled 2026-12-23)
 assets/style.css
