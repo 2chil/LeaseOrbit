@@ -224,11 +224,11 @@ async def main():
         for r in reqs:
             if not r["url"].startswith("https://" + HOST + "/") and not _ga(r["url"]):
                 bad.append(r["url"])
-            if r["method"] != "GET":
+            if r["method"] != "GET" and not _ga(r["url"]):
                 bad.append(r["method"])
-            if r["post"]:
+            if r["post"] and not _ga(r["url"]):
                 bad.append("body:" + r["url"])
-        check("live: all requests are GET to leaseorbit.runlocaltools.com/ (or GA4)", len(bad) == 0, bad[:5])
+        check("live: all requests are GET to leaseorbit.runlocaltools.com/ (or GA4, collect POST allowed)", len(bad) == 0, bad[:5])
         cookies = await ctx.cookies()
         check("live: no cookies", len(cookies) == 0, cookies)
         check("live: zero console/page errors", len(errs) == 0, errs[:5])

@@ -1602,6 +1602,18 @@
     if (window.LeasePro) window.LeasePro.onChange(applyProFeatures);
     refreshAll();
     switchTab("notice");
+    // Deep link a tab (e.g. /#states from the "State rules table" links on sub-pages)
+    function applyHashTab() {
+      var h = (location.hash || "").replace("#", "");
+      if (!h || document.getElementById(h)) return;
+      var btn = document.querySelector('.tab[data-tab="' + h + '"]');
+      if (!btn) return;
+      switchTab(h);
+      var shell = document.getElementById("tool");
+      if (shell) shell.scrollIntoView();
+    }
+    applyHashTab();
+    window.addEventListener("hashchange", applyHashTab);
     applyProFeatures();
   }
 

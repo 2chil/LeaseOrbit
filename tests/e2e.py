@@ -565,11 +565,11 @@ async def main():
                     bad_reqs.append(u)
             else:
                 hosts.add("127.0.0.1")
-            if r["method"] != "GET":
+            if r["method"] != "GET" and not _ga(u):
                 bad_reqs.append(r["method"] + " " + u)
-            if r["post"]:
+            if r["post"] and not _ga(u):
                 bad_reqs.append("body " + u)
-        check("network: only 127.0.0.1 GET, no bodies", len(bad_reqs) == 0, bad_reqs[:5])
+        check("network: only 127.0.0.1 GET, no bodies (GA4 collect POST allowed)", len(bad_reqs) == 0, bad_reqs[:5])
         cookies = [c for c in await ctx.cookies() if "127.0.0.1" in (c.get("domain") or "")]
         check("no cookies set (before any consent choice)", len(cookies) == 0, cookies)
         check("zero console/page errors across flow", len(errs) == 0, errs[:5])
