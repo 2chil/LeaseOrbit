@@ -458,3 +458,10 @@ section[id] { scroll-margin-top: 78px; }
 .pro-inline-cta strong { color: var(--text); }
 .pro-inline-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .pro-inline-actions a { text-decoration: none; }
+
+/* ---------- Pro CTA band on guide pages (2026-12-27) ---------- */
+.pro-cta { margin: 18px 0; padding: 14px 16px; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--panel); }
+.pro-cta p { margin: 0 0 10px; font-size: 0.92rem; color: var(--text-2); }
+.pro-cta p strong { color: var(--text); }
+.pro-cta-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.pro-cta-actions a { text-decoration: none; }
