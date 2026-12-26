@@ -451,3 +451,10 @@ section[id] { scroll-margin-top: 78px; }
   .cmp-table { font-size: 0.82rem; min-width: 520px; }
   .cmp-table th, .cmp-table td { padding: 8px 10px; }
 }
+
+/* ---------- In-tool Pro tab CTA ---------- */
+.pro-inline-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border: 1px solid rgba(16, 185, 129, 0.32); border-radius: 14px; background: rgba(16, 185, 129, 0.08); }
+.pro-inline-cta span { display: block; color: var(--text-2); font-size: 0.86rem; }
+.pro-inline-cta strong { color: var(--text); }
+.pro-inline-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pro-inline-actions a { text-decoration: none; }

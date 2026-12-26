@@ -228,6 +228,8 @@
     if (btnDeactivate) btnDeactivate.addEventListener('click', function () { deactivate(false); });
     var activateBtn = $('proActivateBtn');
     if (activateBtn) activateBtn.addEventListener('click', function () { openModal(); });
+    var openers = document.querySelectorAll('[data-open-pro]');
+    for (var o = 0; o < openers.length; o++) openers[o].addEventListener('click', function () { openModal(); });
     var stateLink = $('proModalBuy');
     if (stateLink) stateLink.setAttribute('href', PRODUCT_URL);
     /* GA4: Pro buy-button clicks (never sends the license key or email) */
@@ -235,7 +237,7 @@
     for (var i = 0; i < buyLinks.length; i++) {
       (function (a) {
         a.addEventListener('click', function () {
-          var placement = a.id === 'proBuyBtn' ? 'section' : (a.id === 'proModalBuy' ? 'modal' : 'faq');
+          var placement = a.id === 'proBuyBtn' ? 'section' : (a.id === 'proModalBuy' ? 'modal' : (a.id === 'proTabBuy' ? 'panel' : 'faq'));
           track('pro_buy_click', { placement: placement });
         });
       })(buyLinks[i]);
