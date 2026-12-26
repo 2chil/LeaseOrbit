@@ -94,6 +94,7 @@ async def main():
                  "3-day-notice-to-pay-or-quit.html", "california-3-day-notice-template.html",
                  "eviction-notice-generator-by-state.html", "free-residential-lease-agreement-template.html",
                  "turbotenant-lease-alternative.html",
+                 "avail-alternative.html",
                  "assets/consent.js", "assets/style.css", "assets/app.js", "assets/pro.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
                  "assets/og-image.png", "assets/favicon.svg", "404.html"]:
         st, body, _ = fetch(BASE + path)
@@ -109,7 +110,7 @@ async def main():
     root = ET.fromstring(sm)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
-    check("live sitemap 9 URLs", len(locs) == 9 and locs[0] == BASE and BASE + "3-day-notice-to-pay-or-quit.html" in locs and BASE + "california-3-day-notice-template.html" in locs and BASE + "eviction-notice-generator-by-state.html" in locs and BASE + "free-residential-lease-agreement-template.html" in locs and BASE + "turbotenant-lease-alternative.html" in locs, locs)
+    check("live sitemap 10 URLs", len(locs) == 10 and locs[0] == BASE and BASE + "3-day-notice-to-pay-or-quit.html" in locs and BASE + "california-3-day-notice-template.html" in locs and BASE + "eviction-notice-generator-by-state.html" in locs and BASE + "free-residential-lease-agreement-template.html" in locs and BASE + "turbotenant-lease-alternative.html" in locs and BASE + "avail-alternative.html" in locs, locs)
     st, rb, _ = fetch(BASE + "robots.txt")
     check("live robots sitemap", b"Sitemap: https://leaseorbit.runlocaltools.com/sitemap.xml" in rb)
     st, og, _ = fetch(BASE + "assets/og-image.png")

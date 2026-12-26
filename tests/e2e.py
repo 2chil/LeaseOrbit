@@ -21,6 +21,7 @@ Run from anywhere:
 """
 import asyncio
 import functools
+import html
 import http.server
 import json
 import pathlib
@@ -91,7 +92,7 @@ def png_size(data):
 
 PAGES = ["index.html", "about.html", "faq.html", "privacy.html", "404.html",
          "3-day-notice-to-pay-or-quit.html", "california-3-day-notice-template.html",
-         "eviction-notice-generator-by-state.html", "free-residential-lease-agreement-template.html", "turbotenant-lease-alternative.html"]
+         "eviction-notice-generator-by-state.html", "free-residential-lease-agreement-template.html", "turbotenant-lease-alternative.html", "avail-alternative.html"]
 ASSETS = ["assets/style.css", "assets/app.js", "assets/pro.js", "assets/state-data.js", "assets/vendor/pdf-lib.min.js",
           "assets/og-image.png", "assets/favicon.svg", "assets/consent.js"]
 
@@ -148,10 +149,10 @@ def static_checks(base):
     root = ET.fromstring(sm)
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in root.findall(".//s:loc", ns)]
-    check("sitemap 9 URLs", len(locs) == 9 and set(locs) == {CANONICAL, CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html",
+    check("sitemap 10 URLs", len(locs) == 10 and set(locs) == {CANONICAL, CANONICAL + "faq.html", CANONICAL + "about.html", CANONICAL + "privacy.html",
           CANONICAL + "3-day-notice-to-pay-or-quit.html", CANONICAL + "california-3-day-notice-template.html",
           CANONICAL + "eviction-notice-generator-by-state.html", CANONICAL + "free-residential-lease-agreement-template.html",
-          CANONICAL + "turbotenant-lease-alternative.html"}, locs)
+          CANONICAL + "turbotenant-lease-alternative.html", CANONICAL + "avail-alternative.html"}, locs)
     st, rb = http_get(base + "/robots.txt")
     check("robots sitemap line", b"Sitemap: https://leaseorbit.runlocaltools.com/sitemap.xml" in rb)
 
@@ -173,6 +174,29 @@ def static_checks(base):
         d = re.search(r'<meta name="description" content="(.*?)"', htmls[p], re.S).group(1)
         check("title <= 75 chars: " + p, len(t) <= 75, len(t))
         check("description <= 165 chars: " + p, len(d) <= 165, len(d))
+
+    # Avail alternative page: SEO lengths, synced OG/Twitter/JSON-LD, 6-question FAQ, two Pro CTAs
+    av = htmls["avail-alternative.html"]
+    at = html.unescape(re.search(r"<title>(.*?)</title>", av, re.S).group(1))
+    ad = html.unescape(re.search(r'<meta name="description" content="(.*?)"', av, re.S).group(1))
+    check("avail title 55-62 chars", 55 <= len(at) <= 62, len(at))
+    check("avail description 135-158 chars", 135 <= len(ad) <= 158, len(ad))
+    check("avail og/twitter/JSON-LD synced", f'property="og:title" content="{at}"' in av and f'name="twitter:title" content="{at}"' in av and f'property="og:description" content="{ad}"' in av and f'name="twitter:description" content="{ad}"' in av)
+    check("avail canonical + og:url", '<link rel="canonical" href="https://leaseorbit.runlocaltools.com/avail-alternative.html"' in av and '<meta property="og:url" content="https://leaseorbit.runlocaltools.com/avail-alternative.html"' in av)
+    ab = re.findall(r'<script type="application/ld\+json">(.*?)</script>', av, re.S)
+    try:
+        ag = json.loads(ab[0])["@graph"]
+        atypes = [g.get("@type") for g in ag]
+        afaq = [g for g in ag if g.get("@type") == "FAQPage"][0]
+        check("avail JSON-LD WebPage+BreadcrumbList+FAQPage 6 Q", atypes.count("WebPage") == 1 and "BreadcrumbList" in atypes and len(afaq["mainEntity"]) == 6, atypes)
+        check("avail JSON-LD name/description synced", ag[0]["name"] == at and ag[0]["description"] == ad)
+        aq = [q["name"] for q in afaq["mainEntity"]]
+        check("avail visible FAQ matches JSON-LD (6)", all(q in av for q in aq) and av.count("<details") == 6, av.count("<details"))
+    except Exception as e:
+        check("avail JSON-LD parse", False, str(e))
+    check("avail two .pro-cta (Try + Gumroad Buy Pro $19, vs $9/unit/mo)", av.count('class="pro-cta"') == 2 and av.count("https://2chil.gumroad.com/l/leaseorbit-pro") == 2 and "$19 once" in av and "$9 per unit per month" in av and 'href="/#tool"' in av)
+    check("avail no-upload + disclaimer wording", "no account and no upload" in av and "no upload and no server-side storage" in av and DISCLAIMER in norm(av))
+    check("avail cross-links (index, turbotenant, eviction guide, sitemap)", 'href="avail-alternative.html"' in idx and 'href="avail-alternative.html"' in htmls["turbotenant-lease-alternative.html"] and 'href="avail-alternative.html"' in htmls["eviction-notice-generator-by-state.html"] and 'href="turbotenant-lease-alternative.html"' in av and CANONICAL + "avail-alternative.html" in locs)
 
     # no third-party resources loaded by index (only footer links)
     srcs = re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', idx)
